@@ -37,6 +37,8 @@ namespace sprite {
 		jaw::bmpid bmp = jaw::INVALID_ID;
 		uint8_t z;
 		bool invisible;
+		bool mirrorX;
+		bool mirrorY;
 		cam::id camera = jaw::INVALID_ID;
 		float scale;
 

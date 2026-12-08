@@ -12,20 +12,25 @@
 // Sprite demo
 
 #include <JawEngine.h>
-#include <libs/profile.h>
-#include <iostream>
+#include <libs/sprite.h>
 
-static void loop(jaw::properties *props) {
-	profile::begin(0);
-	util::accurateSleep(jaw::millis(420.69), profile::get(0));
-	profile::end(0);
-	std::cout << jaw::to_millis(profile::get(0)) << " ms\n";
+static void init(jaw::properties *props) {
+	jaw::vec2i bmpSize;
+	jaw::argb *pixels = asset::bmp("F:\\assets\\test-animation\\source\\Aim.png", &bmpSize);
+	jaw::bmpid bmp = draw::createBmp(bmpSize);
+	draw::writeBmp(bmp, pixels, bmpSize);
+	(void)sprite::create({
+		.frameSize = bmpSize,
+		.fullSize = bmpSize,
+		.bmp = bmp,
+		.mirrorX = true,
+		.mirrorY = true
+	});
 }
 
 int main() {
 	jaw::properties p;
-	p.showCMD = true;
-	engine::start(&p, { .loop = loop });
+	engine::start(&p, { .init = init });
 }
 
-#include <libs/profile.cpp>
+#include <libs/sprite.cpp>

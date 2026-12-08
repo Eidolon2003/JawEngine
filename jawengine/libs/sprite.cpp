@@ -69,7 +69,7 @@ namespace sprite {
 			if (spr->bmp == jaw::INVALID_ID) {
 				draw::enqueue<draw::rect>({
 					.rect = spr->rect(),
-					.color = jaw::color::MAGENTA
+					.color = jaw::color::MAGENTA,
 				}, spr->z);
 			}
 			else {
@@ -84,7 +84,9 @@ namespace sprite {
 				draw::enqueue<draw::bmp>({
 					.bmp = spr->bmp,
 					.src = srcRect,
-					.dest = spr->rect()
+					.dest = spr->rect(),
+					.mirrorX = spr->mirrorX,
+					.mirrorY = spr->mirrorY
 				}, spr->z);
 			}
 		}

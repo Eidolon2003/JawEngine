@@ -1,3 +1,7 @@
+README additions:
+- C/C++ options section did not appear until after a .cpp file was added to the project
+- Note that the project is only confirmed to work on clang-19, clang-14 did not work
+
 Potential Future Features:
 - Support more audio formats
 - Support more gamepads
