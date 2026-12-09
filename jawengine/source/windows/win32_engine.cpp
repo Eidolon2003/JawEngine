@@ -63,7 +63,7 @@ static void limiter(jaw::properties *props) {
 		// Detect abnormally large frametime spikes
 		// Probably caused by something like the user moving the window
 		// We don't want the game to include this time because it would cause a huge time jump
-		thisFrametime = 0;
+		thisFrametime = prevFrametime;
 		goto end;
 	}
 
@@ -78,6 +78,7 @@ static void limiter(jaw::properties *props) {
 	assert(thisFrametime >= targetFrametime);
 
 end:
+	assert(thisFrametime > 0);
 	props->totalFrametime = thisFrametime;
 	props->uptime += thisFrametime;
 	lastFrame = thisFrame;
