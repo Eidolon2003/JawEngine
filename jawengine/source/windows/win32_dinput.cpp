@@ -53,6 +53,7 @@ void input::deinit() {
 static void readSony(jaw::SonyGamepad &sony, DIJOYSTATE2 &joy) {
 	auto setKey = [](jaw::key &k, bool b) {
 		k.isDown = b && !k.isHeld;
+		k.isUp = !b && k.isHeld;
 		k.isHeld = b;
 	};
 
@@ -97,6 +98,7 @@ static void readSony(jaw::SonyGamepad &sony, DIJOYSTATE2 &joy) {
 
 // Unfortunately because gamepads are polled only once per frame,
 // key.isDown is not true if a button is pressed and release within the same frame, unlike the kbd.
+// The same applies to isUp. The previous frame's isHeld state is used to determine if the button state has changed.
 // I believe this can be improved using DI buffered input
 void input::readGamepads() {
 	for (unsigned i = 0; i < numPlayers; i++) {

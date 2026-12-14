@@ -307,6 +307,7 @@ namespace jaw {
 	static_assert(std::is_trivial_v<mouse>);
 
 	struct key {
+		bool isUp;		// true for one frame if the key was released
 		bool isDown;	// true for one frame if the key was pressed
 		bool isHeld;	// continuously true if the key is held down
 	};

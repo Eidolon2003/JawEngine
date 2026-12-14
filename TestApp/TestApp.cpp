@@ -12,25 +12,58 @@
 // Sprite demo
 
 #include <JawEngine.h>
-#include <libs/sprite.h>
+#include <iostream>
 
-static void init(jaw::properties *props) {
-	jaw::vec2i bmpSize;
-	jaw::argb *pixels = asset::bmp("F:\\assets\\test-animation\\source\\Aim.png", &bmpSize);
-	jaw::bmpid bmp = draw::createBmp(bmpSize);
-	draw::writeBmp(bmp, pixels, bmpSize);
-	(void)sprite::create({
-		.frameSize = bmpSize,
-		.fullSize = bmpSize,
-		.bmp = bmp,
-		.mirrorX = true,
-		.mirrorY = true
-	});
+static void loop(jaw::properties *props) {
+	if (input::numGamepads() == 0) return;
+
+	jaw::key k = input::getKey(key::A);
+	jaw::key g = input::getGamepad(0)->sony.x;
+
+	if (k.isUp) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(0, 0, 100, 100),
+			.color = jaw::color::RED
+		}, 0);
+		std::cout << "key up\n";
+	}
+	if (k.isDown) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(100, 0, 200, 100),
+			.color = jaw::color::GREEN
+		}, 0);
+		std::cout << "key down\n";
+	}
+	if (k.isHeld) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(200, 0, 300, 100),
+			.color = jaw::color::BLUE
+		}, 0);
+	}
+
+	if (g.isUp) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(0, 100, 100, 200),
+			.color = jaw::color::RED
+		}, 0);
+		std::cout << "x btn up\n";
+	}
+	if (g.isDown) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(100, 100, 200, 200),
+			.color = jaw::color::GREEN
+		}, 0);
+		std::cout << "x btn down\n";
+	}
+	if (g.isHeld) {
+		draw::enqueue(draw::rect{
+			.rect = jaw::recti(200, 100, 300, 200),
+			.color = jaw::color::BLUE
+		}, 0);
+	}
 }
 
 int main() {
 	jaw::properties p;
-	engine::start(&p, { .init = init });
+	engine::start(&p, { .loop = loop });
 }
-
-#include <libs/sprite.cpp>

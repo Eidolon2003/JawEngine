@@ -33,6 +33,7 @@ static jaw::mouse mouse;
 void input::beginFrame(jaw::properties *props) {
 	for (int i = 0; i < 256; i++) {
 		keys[i].isDown = false;
+		keys[i].isUp = false;
 	}
 
 	backspaceCount = 0;
@@ -137,9 +138,11 @@ void input::updateChar(char c) {
 
 // isHeld tracks if the key is being held or not 
 // isDown is true for one frame when the key is pressed (rising edge trigger)
+// isUp is true for one frame when the key is released (falling edge trigger)
 
 // This logic (along with resetting isDown to false at the beginning of each frame),
 // maintains that isDown is true even if the key was pressed and released on the same frame.
+// The same logic for isDown applies for isUp.
 // isHeld will not be true if the key was pressed and release in the same frame.
 void input::updateKey(uint8_t code, bool isDown, jaw::properties *props) {
 	if (isDown) {
@@ -148,6 +151,7 @@ void input::updateKey(uint8_t code, bool isDown, jaw::properties *props) {
 		if (keyDownBindings[code]) keyDownBindings[code](props);
 	}
 	else {
+		keys[code].isUp = true;
 		keys[code].isHeld = false;
 		if (keyUpBindings[code]) keyUpBindings[code](props);
 	}
