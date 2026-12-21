@@ -87,5 +87,7 @@ namespace asset {
 	};
 
 	// Parses ABC and synthesizes audio data!
-	int16_t *abc(const char *abcData, size_t *numSamples, const ABCOptions &opt);
+	// The x parameter chooses which tune to process from the ABC file by X field
+	// An x <= 0 indicates the first tune in the file
+	int16_t *abc(const char *abcData, size_t *numSamples, const ABCOptions &opt, int x = 0);
 }

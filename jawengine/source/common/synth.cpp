@@ -910,53 +910,69 @@ static bool parseTuneBody(std::stringstream &dataStream, std::string &line, Info
 	return true;
 }
 
-static int16_t *parseABC(const char *abcData, size_t *numSamples, const asset::ABCOptions &opt) {
-	// set up voices (the default voice is used if no other is specified with a V: field)
+int16_t *asset::abc(const char *abcData, size_t *numSamples, const asset::ABCOptions &opt, int x) {
+	*numSamples = 0;
+
+	// The first line of an abc file should begin "%abc"
+	if (strncmp("%abc", abcData, 4) != 0) {
+		JAW_DBGPRINT("Missing %abc at top of file. Is this abc data?");
+		return nullptr;
+	}
+
+	// Set up voices (the default voice is used if no other is specified with a V: field)
 	numVoices = 0;
 	voices.clear();
 	voiceIndices.clear();
 	size_t n = numVoices++;
 	voices.push_back(DEFAULT_VOICE);
 	voiceIndices["default"] = n;
-	
+
+	// Parse the file header from the top of the file
+	// These options apply no matter which particular tune we're looking at
 	std::stringstream dataStream(abcData);
 	std::string line;
-
-	// The first line of an abc file should begin "%abc"
-	std::getline(dataStream, line);
-	if (line.size() < 4 || line.compare(0, 4, "%abc") != 0) {
-		JAW_DBGPRINT("Missing %abc at top of file. Is this abc data?");
-		return nullptr;
-	}
-
-	InfoFields fileHeader{};
-	bool success = parseFileHeader(dataStream, line, &fileHeader);
+	InfoFields header{};
+	bool success = parseFileHeader(dataStream, line, &header);
 	if (!success) return nullptr;
 
-	// At this point we have the file header data parsed,
-	// and the "line" string points to the first line of the tune header, which should be the X field
+	// Skip down to the tune header of the tune we're interested in, indexed by the X field
+	// If X is 0 or negative, then we skip this step and just look at the first tune in the file
+	if (x > 0) {
+		do {
+			// Remove whitespace
+			line.erase(std::remove_if(line.begin(), line.end(), isspace), line.end());
 
+			// Skip any line that isn't an X field
+			if (line.size() < 2 || line[0] != 'X' || line[1] != ':') continue;
+
+			// Parse out the value of the x field
+			int thisX;
+			sscanf(line.c_str(), "X:%d", &thisX);
+
+			// If this X is the one we're looking for then break out of the loop
+			if (x == thisX) break;
+		} while (std::getline(dataStream, line));
+
+		// Catch when the requested X value is not found in the file
+		if (line.empty()) return nullptr;
+	}
+
+	// Parse the tune header
 	// The file header provides default options, but the tune header can override them
-	InfoFields tuneHeader = fileHeader;
-	success = parseTuneHeader(dataStream, line, &tuneHeader);
+	success = parseTuneHeader(dataStream, line, &header);
 	if (!success) return nullptr;
 
 	// We're done parsing headers, but the data might be incomplete thus far
 	// For example, if the L field was not specified, it is implied based on M
-	completeHeader(&tuneHeader);
+	completeHeader(&header);
 
 	// At this point we're done with the headers, and we're on to the tune body
-	success = parseTuneBody(dataStream, line, &tuneHeader, opt);
+	success = parseTuneBody(dataStream, line, &header, opt);
 	if (!success) return nullptr;
 
 	// Now each of the voices are filled with sample data
 	// Mix them and return the result
 	return mix(&voices[0], numVoices, numSamples, opt.lowpass, opt.masterGain);
-}
-
-int16_t *asset::abc(const char *abcData, size_t *numSamples, const asset::ABCOptions &opt) {
-	int16_t *samples = parseABC(abcData, numSamples, opt);
-	return samples;
 }
 
 void asset::deinitSynth() {

@@ -12,58 +12,38 @@
 // Sprite demo
 
 #include <JawEngine.h>
-#include <iostream>
+#include <cstdio>
 
-static void loop(jaw::properties *props) {
-	if (input::numGamepads() == 0) return;
+static int x;
 
-	jaw::key k = input::getKey(key::A);
-	jaw::key g = input::getGamepad(0)->sony.x;
-
-	if (k.isUp) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(0, 0, 100, 100),
-			.color = jaw::color::RED
-		}, 0);
-		std::cout << "key up\n";
-	}
-	if (k.isDown) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(100, 0, 200, 100),
-			.color = jaw::color::GREEN
-		}, 0);
-		std::cout << "key down\n";
-	}
-	if (k.isHeld) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(200, 0, 300, 100),
-			.color = jaw::color::BLUE
-		}, 0);
+static void init(jaw::properties *props) {
+	size_t fileSize;
+	const char *fileData = (const char *)asset::file("D:\\Users\\julia\\Desktop\\music.abc", &fileSize);
+	if (!fileData) {
+		std::puts("Couldn't find music.abc");
+		return;
 	}
 
-	if (g.isUp) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(0, 100, 100, 200),
-			.color = jaw::color::RED
-		}, 0);
-		std::cout << "x btn up\n";
+	size_t numSamples;
+	int16_t *sampleData = asset::abc(fileData, &numSamples, {}, x);
+	if (!sampleData) {
+		std::puts("Failed to parse music.abc");
+		return;
 	}
-	if (g.isDown) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(100, 100, 200, 200),
-			.color = jaw::color::GREEN
-		}, 0);
-		std::cout << "x btn down\n";
+
+	jaw::soundid sid = sound::create();
+	if (sid == jaw::INVALID_ID || !sound::write(sid, sampleData, numSamples, false)) {
+		std::puts("Failed to create sound");
+		return;
 	}
-	if (g.isHeld) {
-		draw::enqueue(draw::rect{
-			.rect = jaw::recti(200, 100, 300, 200),
-			.color = jaw::color::BLUE
-		}, 0);
-	}
+
+	sound::start(sid);
 }
 
-int main() {
+int main(int argc, char **argv) {
+	if (argc != 2) return 1;
+	x = atoi(argv[1]);
+
 	jaw::properties p;
-	engine::start(&p, { .loop = loop });
+	engine::start(&p, { .init = init });
 }
