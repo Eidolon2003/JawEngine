@@ -139,3 +139,10 @@ void sound::soundVolume(jaw::soundid id, float vol) {
 	if (id >= nextID) return;
 	else sounds[id]->SetVolume(vol);
 }
+
+bool sound::empty(jaw::soundid id) {
+	if (id >= nextID) return true;
+	XAUDIO2_VOICE_STATE state;
+	sounds[id]->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+	return state.BuffersQueued == 0;
+}

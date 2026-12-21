@@ -41,4 +41,10 @@ namespace sound {
 	// Set the volume on a particular sound
 	// Volume defaults to 1.0 (no gain)
 	void soundVolume(jaw::soundid, float);
+
+	// A sound is considered empty when:
+	//	1. It's been created but not yet written to
+	//	2. A non-looping sound has finished playing
+	//  3. A bad ID is passed
+	bool empty(jaw::soundid);
 }

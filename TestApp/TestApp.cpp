@@ -15,6 +15,7 @@
 #include <cstdio>
 
 static int x;
+static jaw::soundid sid;
 
 static void init(jaw::properties *props) {
 	size_t fileSize;
@@ -31,7 +32,7 @@ static void init(jaw::properties *props) {
 		return;
 	}
 
-	jaw::soundid sid = sound::create();
+	sid = sound::create();
 	if (sid == jaw::INVALID_ID || !sound::write(sid, sampleData, numSamples, false)) {
 		std::puts("Failed to create sound");
 		return;
@@ -40,10 +41,15 @@ static void init(jaw::properties *props) {
 	sound::start(sid);
 }
 
+static void loop(jaw::properties *props) {
+	// Exit the program when the sound is finished playing
+	if (sound::empty(sid)) engine::stop();
+}
+
 int main(int argc, char **argv) {
 	if (argc != 2) return 1;
 	x = atoi(argv[1]);
 
 	jaw::properties p;
-	engine::start(&p, { .init = init });
+	engine::start(&p, { .init = init, .loop = loop });
 }
