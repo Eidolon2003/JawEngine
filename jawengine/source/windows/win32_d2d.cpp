@@ -540,16 +540,9 @@ jaw::bmpid draw::createRenderableBmp(jaw::vec2i size) {
 	return (jaw::bmpid)numBmps++;
 }
 
-#if 1
-bool draw::writeBmp(jaw::bmpid bmp, const jaw::argb *pixels, size_t numPixels) {
+bool draw::writeBmpPremultiplied(jaw::bmpid bmp, const jaw::argb *pixels, size_t numPixels) {
 	if (bmp >= numBmps) return false;
 	assert(pixels != nullptr);
-
-	// Allocate space for this array on the stack
-	jaw::argb *multiplied = (jaw::argb*)_malloca(numPixels * sizeof(jaw::argb));
-	if (!multiplied) { return false; }
-
-	multiplyAlpha(multiplied, pixels, numPixels);
 
 	auto size = bmps[bmp]->GetPixelSize();
 	D2D1_RECT_U destRect {};
@@ -561,11 +554,23 @@ bool draw::writeBmp(jaw::bmpid bmp, const jaw::argb *pixels, size_t numPixels) {
 
 	HRESULT hr = bmps[bmp]->CopyFromMemory(
 		&destRect,
-		multiplied,
+		pixels,
 		size.width * sizeof(jaw::argb)
 	);
-	_freea(multiplied);
 	return SUCCEEDED(hr);
+}
+
+#if 1
+bool draw::writeBmp(jaw::bmpid bmp, const jaw::argb *pixels, size_t numPixels) {
+	// Allocate space for this array on the stack
+	jaw::argb *multiplied = (jaw::argb*)_malloca(numPixels * sizeof(jaw::argb));
+	if (!multiplied) { return false; }
+
+	multiplyAlpha(multiplied, pixels, numPixels);
+
+	bool ret = writeBmpPremultiplied(bmp, multiplied, numPixels);
+	_freea(multiplied);
+	return ret;
 }
 #else
 // This version is for testing if the avx multiply routine produces the right answer

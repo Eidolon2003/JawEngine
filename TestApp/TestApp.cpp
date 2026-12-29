@@ -9,47 +9,39 @@
  * https://github.com/Eidolon2003/JawEngine
  */
 
-// Sprite demo
-
 #include <JawEngine.h>
-#include <cstdio>
 
-static int x;
-static jaw::soundid sid;
+jaw::bmpid premultipliedBmp;
+jaw::bmpid straightBmp;
 
 static void init(jaw::properties *props) {
-	size_t fileSize;
-	const char *fileData = (const char *)asset::file("D:\\Users\\julia\\Desktop\\music.abc", &fileSize);
-	if (!fileData) {
-		std::puts("Couldn't find music.abc");
-		return;
-	}
+	draw::setBackgroundColor(jaw::color::RED);
 
-	size_t numSamples;
-	int16_t *sampleData = asset::abc(fileData, &numSamples, {}, x);
-	if (!sampleData) {
-		std::puts("Failed to parse music.abc");
-		return;
-	}
+	premultipliedBmp = draw::createRenderableBmp(jaw::vec2i(1,1));
+	straightBmp = draw::createRenderableBmp(jaw::vec2i(1,1));
 
-	sid = sound::create();
-	if (sid == jaw::INVALID_ID || !sound::write(sid, sampleData, numSamples, false)) {
-		std::puts("Failed to create sound");
-		return;
-	}
+	jaw::argb straightPix = 0x770000FF;
+	jaw::argb premultipliedPix = 0x77000077;
 
-	sound::start(sid);
+	draw::writeBmp(straightBmp, &straightPix, 1);
+	draw::writeBmpPremultiplied(premultipliedBmp, &premultipliedPix, 1);
 }
 
 static void loop(jaw::properties *props) {
-	// Exit the program when the sound is finished playing
-	if (sound::empty(sid)) engine::stop();
+	draw::enqueue<draw::bmp>({
+		.bmp = straightBmp,
+		.src = jaw::recti(0, 0, 1, 1),
+		.dest = jaw::recti(0, 0, 1, 1)
+	}, 0);
+
+	draw::enqueue<draw::bmp>({
+		.bmp = premultipliedBmp,
+		.src = jaw::recti(0, 0, 1, 1),
+		.dest = jaw::recti(1, 1, 2, 2)
+	}, 0);
 }
 
 int main(int argc, char **argv) {
-	if (argc != 2) return 1;
-	x = atoi(argv[1]);
-
-	jaw::properties p;
+	jaw::properties p { .size = { 2, 2 }, .scale = 500 };
 	engine::start(&p, { .init = init, .loop = loop });
 }

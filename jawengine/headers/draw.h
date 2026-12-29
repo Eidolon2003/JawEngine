@@ -159,11 +159,18 @@ namespace draw {
 	// Returns jaw::INVALID_ID on failure
 	jaw::bmpid createBmp(jaw::vec2i size);
 
-	//Copies pixels into a bitmap. numPixels MUST equal the width x height of the bitmap
-	//This routine is slow compared to others in the API, so better to call as little as needed
+	// Copies pixels into a bitmap. numPixels MUST equal the width x height of the bitmap
+	// This routine is slow compared to others in the API, so better to call as little as needed
 	bool writeBmp(jaw::bmpid, const jaw::argb *pixels, size_t numPixels);
 	inline bool writeBmp(jaw::bmpid b, const jaw::argb *pixels, jaw::vec2i dim) {
 		return writeBmp(b, pixels, dim.product());
+	}
+
+	// Quicker than writeBmp because it avoids having to perform alpha multiplication
+	// Requires a bitmap that already has premultiplied alpha instead of straight alpha
+	bool writeBmpPremultiplied(jaw::bmpid, const jaw::argb *pixels, size_t numPixels);
+	inline bool writeBmpPremultiplied(jaw::bmpid b, const jaw::argb *pixels, jaw::vec2i dim) {
+		return writeBmpPremultiplied(b, pixels, dim.product());
 	}
 
 	// Creates a BMP in the same way as createBmp, but that is usable with draw::tobmp
