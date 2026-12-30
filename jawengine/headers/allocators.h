@@ -103,15 +103,18 @@ struct arenaAllocator {
 		return ret;
 	}
 
+	// Move the head forward such that it's aligned at some boundary
+	// Alignment must be a power of 2
+	inline void align(size_t alignment) {
+		head = (void*)(((uintptr_t)head + alignment - 1) & ~(alignment-1));
+	}
+
 	// Allocates enough memory for an aligned array of num elements of type T
 	// This memory is not initialized, and the elements are not constructed
 	template <typename T>
 	inline T *alloc(size_t num) {
-		constexpr auto align = alignof(T);
-		void *p = allocRaw(num*sizeof(T) + align - 1);
-		if (!p) return nullptr;
-		uintptr_t aligned = (((uintptr_t)p + align - 1) / align) * align;
-		return (T*)aligned;
+		align(alignof(T));
+		return (T *)allocRaw(num * sizeof(T));
 	}
 
 	// Move the head back upto num bytes

@@ -10,38 +10,30 @@
  */
 
 #include <JawEngine.h>
-
-jaw::bmpid premultipliedBmp;
-jaw::bmpid straightBmp;
+#include <iostream>
 
 static void init(jaw::properties *props) {
-	draw::setBackgroundColor(jaw::color::RED);
+	// intentionally unalign the head
+	util::frameAllocator->head = (void*)((uintptr_t)util::frameAllocator->head | 1);
+	std::cout << "unaligned: " << util::frameAllocator->head << '\n';
 
-	premultipliedBmp = draw::createRenderableBmp(jaw::vec2i(1,1));
-	straightBmp = draw::createRenderableBmp(jaw::vec2i(1,1));
+	// use the align funtion to align to 16 bytes
+	util::frameAllocator->align(16);
+	std::cout << "aligned to 16: " << util::frameAllocator->head << '\n';
 
-	jaw::argb straightPix = 0x770000FF;
-	jaw::argb premultipliedPix = 0x77000077;
+	// unalign it again
+	util::frameAllocator->head = (void*)((uintptr_t)util::frameAllocator->head + 1);
+	std::cout << "+1: " << util::frameAllocator->head << '\n';
 
-	draw::writeBmp(straightBmp, &straightPix, 1);
-	draw::writeBmpPremultiplied(premultipliedBmp, &premultipliedPix, 1);
-}
+	// allocate an aligned integer
+	int *p = util::frameAllocator->alloc<int>(1);
+	std::cout << "aligned integer: " << p << '\n';
+	std::cout << "new head       : " << util::frameAllocator->head << '\n';
 
-static void loop(jaw::properties *props) {
-	draw::enqueue<draw::bmp>({
-		.bmp = straightBmp,
-		.src = jaw::recti(0, 0, 1, 1),
-		.dest = jaw::recti(0, 0, 1, 1)
-	}, 0);
-
-	draw::enqueue<draw::bmp>({
-		.bmp = premultipliedBmp,
-		.src = jaw::recti(0, 0, 1, 1),
-		.dest = jaw::recti(1, 1, 2, 2)
-	}, 0);
+	engine::stop();
 }
 
 int main(int argc, char **argv) {
-	jaw::properties p { .size = { 2, 2 }, .scale = 500 };
-	engine::start(&p, { .init = init, .loop = loop });
+	jaw::properties p {};
+	engine::start(&p, { .init = init });
 }
